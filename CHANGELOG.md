@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.2.1
+- Neu: Eigenes Symbol für die Integration.
+
 ## 1.2.0
 - Behoben: Schlief eine Platte beim Einrichten, blieben ihre Werte „Unbekannt“. Sie wird jetzt einmalig geweckt und gelesen.
 - Neu: Die letzten SMART-Werte bleiben nach einem Neustart von Home Assistant erhalten.
