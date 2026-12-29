@@ -6,14 +6,20 @@ from datetime import datetime, timedelta
 import logging
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
+from homeassistant.const import (
+    CONF_HOST,
+    CONF_PASSWORD,
+    CONF_PORT,
+    CONF_SCAN_INTERVAL,
+    CONF_USERNAME,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from .client import NasAuthError, NasError, NasHostKeyError, async_fetch
-from .const import CONF_HOST_KEY, DOMAIN, SCAN_INTERVAL
+from .const import CONF_HOST_KEY, DEFAULT_INTERVAL, DOMAIN
 from .parser import NasData
 
 _LOGGER = logging.getLogger(__name__)
@@ -33,7 +39,9 @@ class NasCoordinator(DataUpdateCoordinator[NasData]):
             _LOGGER,
             config_entry=entry,
             name=DOMAIN,
-            update_interval=SCAN_INTERVAL,
+            update_interval=timedelta(
+                minutes=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_INTERVAL)
+            ),
         )
         self.last_boot: datetime | None = None
 

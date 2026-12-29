@@ -17,6 +17,15 @@
         "data": {
           "password": "Passwort"
         }
+      },
+      "reconfigure": {
+        "title": "Zugangsdaten ändern",
+        "data": {
+          "host": "IP-Adresse",
+          "port": "Port",
+          "username": "Benutzer",
+          "password": "Passwort"
+        }
       }
     },
     "error": {
@@ -26,7 +35,8 @@
     },
     "abort": {
       "already_configured": "Bereits eingerichtet",
-      "reauth_successful": "Anmeldung erneuert"
+      "reauth_successful": "Anmeldung erneuert",
+      "reconfigure_successful": "Zugangsdaten geändert"
     }
   },
   "entity": {
@@ -88,6 +98,16 @@
       },
       "active": {
         "name": "Platte {disk} aktiv"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "data": {
+          "scan_interval": "Abfrageintervall in Minuten (5 bis 1440)"
+        }
       }
     }
   }

@@ -7,8 +7,20 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlowWithReload,
+)
+from homeassistant.const import (
+    CONF_HOST,
+    CONF_PASSWORD,
+    CONF_PORT,
+    CONF_SCAN_INTERVAL,
+    CONF_USERNAME,
+)
+from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     TextSelector,
     TextSelectorConfig,
@@ -16,7 +28,13 @@ from homeassistant.helpers.selector import (
 )
 
 from .client import NasAuthError, NasError, async_fetch, async_get_host_key
-from .const import CONF_HOST_KEY, DOMAIN
+from .const import (
+    CONF_HOST_KEY,
+    DEFAULT_INTERVAL,
+    DOMAIN,
+    MAX_INTERVAL,
+    MIN_INTERVAL,
+)
 
 PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 USER_SCHEMA = vol.Schema(
@@ -56,6 +74,12 @@ class NasConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> NasOptionsFlow:
+        """Einstellungen."""
+        return NasOptionsFlow()
+
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -70,6 +94,29 @@ class NasConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, user_input),
+            errors=errors,
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Zugangsdaten nachtraeglich aendern."""
+        errors: dict[str, str] = {}
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            if user_input[CONF_HOST] != entry.data[CONF_HOST]:
+                self._async_abort_entries_match({CONF_HOST: user_input[CONF_HOST]})
+            data, error = await _async_check(user_input)
+            if error is None:
+                return self.async_update_reload_and_abort(entry, data=data)
+            errors["base"] = error
+        # Das gespeicherte Passwort wird nicht vorausgefuellt.
+        shown = user_input or {
+            k: v for k, v in entry.data.items() if k != CONF_PASSWORD
+        }
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, shown),
             errors=errors,
         )
 
@@ -94,4 +141,26 @@ class NasConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="reauth_confirm",
             data_schema=vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD}),
             errors=errors,
+        )
+
+
+class NasOptionsFlow(OptionsFlowWithReload):
+    """Abfrageintervall einstellen."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Einstellungen anzeigen und speichern."""
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        current = self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_INTERVAL)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(
+                        int, vol.Range(min=MIN_INTERVAL, max=MAX_INTERVAL)
+                    )
+                }
+            ),
         )

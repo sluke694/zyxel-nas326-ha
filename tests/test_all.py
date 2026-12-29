@@ -77,6 +77,19 @@ async def test_all(hass):
     f=[f for f in hass.config_entries.flow.async_progress() if f["context"]["source"]=="reauth"]; assert f
     r=await hass.config_entries.flow.async_configure(f[0]["flow_id"],{"password":"pw"}); assert r["reason"]=="reauth_successful"
     await hass.async_block_till_done(); assert g(ids["raid"])=="ok"
+    # Neu konfigurieren
+    r=await hass.config_entries.flow.async_init(DOMAIN,context={"source":"reconfigure","entry_id":e.entry_id}); assert r["step_id"]=="reconfigure"
+    assert "pw" not in str([getattr(k,"description",None) for k in r["data_schema"].schema])
+    base={"host":"localhost","port":port,"username":"root"}
+    r=await hass.config_entries.flow.async_configure(r["flow_id"],base|{"password":"bad"}); assert r["errors"]=={"base":"invalid_auth"} and e.data["host"]=="127.0.0.1"
+    r=await hass.config_entries.flow.async_configure(r["flow_id"],base|{"password":"pw"}); assert r["reason"]=="reconfigure_successful"
+    await hass.async_block_till_done(); assert e.data["host"]=="localhost" and g(ids["raid"])=="ok"
+    # Intervall
+    assert e.runtime_data.update_interval.total_seconds()==900
+    r=await hass.config_entries.options.async_init(e.entry_id)
+    with pytest.raises(Exception): await hass.config_entries.options.async_configure(r["flow_id"],{"scan_interval":1})
+    r=await hass.config_entries.options.async_configure(r["flow_id"],{"scan_interval":60}); assert r["type"]=="create_entry"
+    await hass.async_block_till_done(); assert e.runtime_data.update_interval.total_seconds()==3600 and g(ids["raid"])=="ok"
     assert await hass.config_entries.async_unload(e.entry_id); s.close(); await s.wait_closed()
 def test_shell():
     assert subprocess.run(["sh","-n"],input=COMMAND,text=True).returncode==0

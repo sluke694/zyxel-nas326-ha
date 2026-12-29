@@ -17,6 +17,15 @@
         "data": {
           "password": "Password"
         }
+      },
+      "reconfigure": {
+        "title": "Change credentials",
+        "data": {
+          "host": "IP address",
+          "port": "Port",
+          "username": "Username",
+          "password": "Password"
+        }
       }
     },
     "error": {
@@ -26,7 +35,8 @@
     },
     "abort": {
       "already_configured": "Already configured",
-      "reauth_successful": "Sign-in renewed"
+      "reauth_successful": "Sign-in renewed",
+      "reconfigure_successful": "Credentials changed"
     }
   },
   "entity": {
@@ -88,6 +98,16 @@
       },
       "active": {
         "name": "Disk {disk} active"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "scan_interval": "Polling interval in minutes (5 to 1440)"
+        }
       }
     }
   }

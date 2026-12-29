@@ -21,9 +21,12 @@ Inoffizielles Projekt, kein Produkt von Zyxel. Nutzung auf eigene Gefahr. Die In
 
 Der Weg über den Link setzt ein öffentliches Repository voraus. Von Hand: Ordner `custom_components/zyxel_nas326` nach `/config/custom_components/` kopieren und neu starten.
 
-## Entitäten
+## Einstellungen
 
-Abfrage alle 15 Minuten.
+- **IP-Adresse, Port, Benutzer, Passwort:** Integration öffnen → ⋮ am Eintrag → Neu konfigurieren. Das Passwort muss dabei neu eingegeben werden.
+- **Abfrageintervall:** über das Zahnrad der Integration, 5 bis 1440 Minuten, Standard 15.
+
+## Entitäten
 
 | Entität | Bedeutung |
 |---|---|

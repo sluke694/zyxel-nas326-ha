@@ -1,7 +1,7 @@
 """Konstanten."""
 
-from datetime import timedelta
-
 DOMAIN = "zyxel_nas326"
 CONF_HOST_KEY = "host_key"
-SCAN_INTERVAL = timedelta(minutes=15)
+DEFAULT_INTERVAL = 15  # Minuten
+MIN_INTERVAL = 5
+MAX_INTERVAL = 1440
