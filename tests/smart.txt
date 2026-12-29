@@ -1,0 +1,101 @@
+
+~ # su
+
+
+BusyBox v1.19.4 (2024-06-06 16:40:04 CST) built-in shell (ash)
+Enter 'help' for a list of built-in commands.
+
+~ # echo $HOME; ls -ld $HOME; df -h $HOME
+/root
+drwxr-xr-x    2 root     root             0 Jun  6  2024 /root
+Filesystem                Size      Used Available Use% Mounted on
+rootfs                       0         0         0   0% /
+~ # smartctl -i -H -A /dev/sda
+smartctl 6.3 2014-07-26 r3976 [armv7l-linux-3.10.39] (local build)
+Copyright (C) 2002-14, Bruce Allen, Christian Franke, www.smartmontools.org
+
+=== START OF INFORMATION SECTION ===
+Model Family:     Western Digital Red (AF)
+Device Model:     WDC WD40EFRX-68N32N0
+Serial Number:    WD-XXXXXXXXXXXX
+LU WWN Device Id: 0 000000 000000000
+Firmware Version: 82.00A82
+User Capacity:    4,000,787,030,016 bytes [4.00 TB]
+Sector Sizes:     512 bytes logical, 4096 bytes physical
+Rotation Rate:    5400 rpm
+Form Factor:      3.5 inches
+Device is:        In smartctl database [for details use: -P show]
+ATA Version is:   ACS-3 (unknown minor revision code: 0x006d)
+SATA Version is:  SATA 3.1, 6.0 Gb/s (current: 6.0 Gb/s)
+Local Time is:    Tue Dec 29 22:17:01 2026 GMT
+SMART support is: Available - device has SMART capability.
+SMART support is: Enabled
+
+=== START OF READ SMART DATA SECTION ===
+SMART overall-health self-assessment test result: PASSED
+
+SMART Attributes Data Structure revision number: 16
+Vendor Specific SMART Attributes with Thresholds:
+ID# ATTRIBUTE_NAME          FLAG     VALUE WORST THRESH TYPE      UPDATED  WHEN_                                                                                                                                                             FAILED RAW_VALUE
+  1 Raw_Read_Error_Rate     0x002f   200   200   051    Pre-fail  Always       -                                                                                                                                                                    0
+  3 Spin_Up_Time            0x0027   185   164   021    Pre-fail  Always       -                                                                                                                                                                    5708
+  4 Start_Stop_Count        0x0032   090   090   000    Old_age   Always       -                                                                                                                                                                    10108
+  5 Reallocated_Sector_Ct   0x0033   200   200   140    Pre-fail  Always       -                                                                                                                                                                    0
+  7 Seek_Error_Rate         0x002e   100   253   000    Old_age   Always       -                                                                                                                                                                    0
+  9 Power_On_Hours          0x0032   058   058   000    Old_age   Always       -                                                                                                                                                                    30894
+ 10 Spin_Retry_Count        0x0032   100   100   000    Old_age   Always       -                                                                                                                                                                    0
+ 11 Calibration_Retry_Count 0x0032   100   253   000    Old_age   Always       -                                                                                                                                                                    0
+ 12 Power_Cycle_Count       0x0032   100   100   000    Old_age   Always       -                                                                                                                                                                    66
+192 Power-Off_Retract_Count 0x0032   200   200   000    Old_age   Always       -                                                                                                                                                                    44
+193 Load_Cycle_Count        0x0032   126   126   000    Old_age   Always       -                                                                                                                                                                    222139
+194 Temperature_Celsius     0x0022   120   105   000    Old_age   Always       -                                                                                                                                                                    30
+196 Reallocated_Event_Count 0x0032   200   200   000    Old_age   Always       -                                                                                                                                                                    0
+197 Current_Pending_Sector  0x0032   200   200   000    Old_age   Always       -                                                                                                                                                                    0
+198 Offline_Uncorrectable   0x0030   100   253   000    Old_age   Offline      -                                                                                                                                                                    0
+199 UDMA_CRC_Error_Count    0x0032   200   200   000    Old_age   Always       -                                                                                                                                                                    0
+200 Multi_Zone_Error_Rate   0x0008   100   253   000    Old_age   Offline      -                                                                                                                                                                    0
+
+~ # smartctl -i -H -A /dev/sdb
+smartctl 6.3 2014-07-26 r3976 [armv7l-linux-3.10.39] (local build)
+Copyright (C) 2002-14, Bruce Allen, Christian Franke, www.smartmontools.org
+
+=== START OF INFORMATION SECTION ===
+Model Family:     Western Digital Red (AF)
+Device Model:     WDC WD40EFRX-68N32N0
+Serial Number:    WD-XXXXXXXXXXXX
+LU WWN Device Id: 0 000000 000000000
+Firmware Version: 82.00A82
+User Capacity:    4,000,787,030,016 bytes [4.00 TB]
+Sector Sizes:     512 bytes logical, 4096 bytes physical
+Rotation Rate:    5400 rpm
+Form Factor:      3.5 inches
+Device is:        In smartctl database [for details use: -P show]
+ATA Version is:   ACS-3 (unknown minor revision code: 0x006d)
+SATA Version is:  SATA 3.1, 6.0 Gb/s (current: 6.0 Gb/s)
+Local Time is:    Tue Dec 29 22:17:02 2026 GMT
+SMART support is: Available - device has SMART capability.
+SMART support is: Enabled
+
+=== START OF READ SMART DATA SECTION ===
+SMART overall-health self-assessment test result: PASSED
+
+SMART Attributes Data Structure revision number: 16
+Vendor Specific SMART Attributes with Thresholds:
+ID# ATTRIBUTE_NAME          FLAG     VALUE WORST THRESH TYPE      UPDATED  WHEN_                                                                                                                                                             FAILED RAW_VALUE
+  1 Raw_Read_Error_Rate     0x002f   200   200   051    Pre-fail  Always       -                                                                                                                                                                    0
+  3 Spin_Up_Time            0x0027   160   160   021    Pre-fail  Always       -                                                                                                                                                                    6966
+  4 Start_Stop_Count        0x0032   092   092   000    Old_age   Always       -                                                                                                                                                                    8821
+  5 Reallocated_Sector_Ct   0x0033   200   200   140    Pre-fail  Always       -                                                                                                                                                                    0
+  7 Seek_Error_Rate         0x002e   200   200   000    Old_age   Always       -                                                                                                                                                                    0
+  9 Power_On_Hours          0x0032   071   071   000    Old_age   Always       -                                                                                                                                                                    21351
+ 10 Spin_Retry_Count        0x0032   100   100   000    Old_age   Always       -                                                                                                                                                                    0
+ 11 Calibration_Retry_Count 0x0032   100   253   000    Old_age   Always       -                                                                                                                                                                    0
+ 12 Power_Cycle_Count       0x0032   100   100   000    Old_age   Always       -                                                                                                                                                                    65
+192 Power-Off_Retract_Count 0x0032   200   200   000    Old_age   Always       -                                                                                                                                                                    43
+193 Load_Cycle_Count        0x0032   127   127   000    Old_age   Always       -                                                                                                                                                                    220844
+194 Temperature_Celsius     0x0022   120   104   000    Old_age   Always       -                                                                                                                                                                    30
+196 Reallocated_Event_Count 0x0032   200   200   000    Old_age   Always       -                                                                                                                                                                    0
+197 Current_Pending_Sector  0x0032   200   200   000    Old_age   Always       -                                                                                                                                                                    0
+198 Offline_Uncorrectable   0x0030   100   253   000    Old_age   Offline      -                                                                                                                                                                    0
+199 UDMA_CRC_Error_Count    0x0032   200   200   000    Old_age   Always       -                                                                                                                                                                    0
+200 Multi_Zone_Error_Rate   0x0008   100   253   000    Old_age   Offline      -                                                                                                                                                                    0

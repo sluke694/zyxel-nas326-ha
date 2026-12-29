@@ -1,0 +1,94 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zyxel NAS326",
+        "description": "SSH muss auf der NAS aktiv sein. Für SMART ist der Benutzer root nötig.",
+        "data": {
+          "host": "IP-Adresse",
+          "port": "Port",
+          "username": "Benutzer",
+          "password": "Passwort"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neu anmelden",
+        "description": "Das Passwort wurde abgelehnt oder der SSH-Schlüssel der NAS hat sich geändert. Nur fortfahren, wenn das erklärbar ist, z. B. nach einem Neustart oder Update der NAS.",
+        "data": {
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Verbindung oder unerwartete Antwort. IP, Port und SSH prüfen.",
+      "invalid_auth": "Benutzer oder Passwort falsch",
+      "no_smart": "Verbunden, aber keine SMART-Werte lesbar. Benutzer root verwenden."
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet",
+      "reauth_successful": "Anmeldung erneuert"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "raid": {
+        "name": "RAID-Status",
+        "state": {
+          "ok": "OK",
+          "degraded": "Platte ausgefallen",
+          "rebuild": "Wird wiederhergestellt"
+        }
+      },
+      "used": {
+        "name": "Speicher belegt"
+      },
+      "free": {
+        "name": "Speicher frei"
+      },
+      "used_pct": {
+        "name": "Speicherauslastung"
+      },
+      "ram": {
+        "name": "RAM-Auslastung"
+      },
+      "load": {
+        "name": "CPU-Last"
+      },
+      "chip_temp": {
+        "name": "Chiptemperatur"
+      },
+      "last_boot": {
+        "name": "Letzter Neustart"
+      },
+      "temperature": {
+        "name": "Platte {disk} Temperatur"
+      },
+      "reallocated": {
+        "name": "Platte {disk} defekte Sektoren"
+      },
+      "pending": {
+        "name": "Platte {disk} schwebende Sektoren"
+      },
+      "uncorrectable": {
+        "name": "Platte {disk} unkorrigierbare Sektoren"
+      },
+      "crc_errors": {
+        "name": "Platte {disk} CRC-Fehler"
+      },
+      "hours": {
+        "name": "Platte {disk} Betriebsstunden"
+      }
+    },
+    "binary_sensor": {
+      "raid_problem": {
+        "name": "RAID"
+      },
+      "smart_problem": {
+        "name": "Platte {disk} SMART"
+      },
+      "active": {
+        "name": "Platte {disk} aktiv"
+      }
+    }
+  }
+}

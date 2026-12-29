@@ -1,0 +1,94 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zyxel NAS326",
+        "description": "SSH must be enabled on the NAS. SMART needs the root user.",
+        "data": {
+          "host": "IP address",
+          "port": "Port",
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "The password was rejected or the SSH host key of the NAS changed. Continue only if you can explain it, e.g. after a NAS restart or update.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect or unexpected answer.",
+      "invalid_auth": "Invalid username or password",
+      "no_smart": "Connected, but SMART is not readable. Use the root user."
+    },
+    "abort": {
+      "already_configured": "Already configured",
+      "reauth_successful": "Sign-in renewed"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "raid": {
+        "name": "RAID status",
+        "state": {
+          "ok": "OK",
+          "degraded": "Degraded",
+          "rebuild": "Rebuilding"
+        }
+      },
+      "used": {
+        "name": "Storage used"
+      },
+      "free": {
+        "name": "Storage free"
+      },
+      "used_pct": {
+        "name": "Storage usage"
+      },
+      "ram": {
+        "name": "RAM usage"
+      },
+      "load": {
+        "name": "CPU load"
+      },
+      "chip_temp": {
+        "name": "Chip temperature"
+      },
+      "last_boot": {
+        "name": "Last restart"
+      },
+      "temperature": {
+        "name": "Disk {disk} temperature"
+      },
+      "reallocated": {
+        "name": "Disk {disk} reallocated sectors"
+      },
+      "pending": {
+        "name": "Disk {disk} pending sectors"
+      },
+      "uncorrectable": {
+        "name": "Disk {disk} uncorrectable sectors"
+      },
+      "crc_errors": {
+        "name": "Disk {disk} CRC errors"
+      },
+      "hours": {
+        "name": "Disk {disk} power-on hours"
+      }
+    },
+    "binary_sensor": {
+      "raid_problem": {
+        "name": "RAID"
+      },
+      "smart_problem": {
+        "name": "Disk {disk} SMART"
+      },
+      "active": {
+        "name": "Disk {disk} active"
+      }
+    }
+  }
+}
