@@ -10,7 +10,7 @@ Inoffizielles Projekt, kein Produkt von Zyxel. Nutzung auf eigene Gefahr. Die In
 - Benutzer `root` mit dem Admin-Passwort der NAS. Als `admin` sind keine SMART-Werte lesbar.
 - Home Assistant 2026.10 oder neuer
 
-**Teststand:** Bisher nur gegen eine simulierte NAS mit echten SMART-Ausgaben getestet (Home Assistant 2026.10).
+**Teststand:** Läuft an einer NAS326 mit zwei Platten im RAID 1. Fehlerfälle wie Plattenausfall sind nur gegen eine simulierte NAS getestet.
 
 ## Installation
 
@@ -42,7 +42,7 @@ Der Weg über den Link setzt ein öffentliches Repository voraus. Von Hand: Ordn
 
 ## Gut zu wissen
 
-- **Standby:** Die SMART-Abfrage weckt schlafende Platten nicht. Home Assistant zeigt dann die letzten Werte. Ob der SSH-Login selbst sie weckt, ist nicht geprüft.
+- **Standby:** Die SMART-Abfrage weckt schlafende Platten nicht. Home Assistant zeigt dann die letzten Werte, auch nach einem Neustart. Ausnahme: Gibt es von einer Platte noch gar keine Werte, wird sie einmal geweckt. Ob der SSH-Login selbst sie weckt, ist nicht geprüft.
 - **Lüfterdrehzahl:** Es wurde kein auslesbarer Sensor gefunden.
 - **Passwort:** Es liegt unverschlüsselt in der Konfiguration von Home Assistant und damit auch in dessen Backups.
 - **SSH-Schlüssel:** Der Schlüssel der NAS wird beim Einrichten gespeichert. Ändert er sich, wird kein Passwort gesendet, bis du dich neu anmeldest.

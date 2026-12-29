@@ -3,7 +3,7 @@ from homeassistant import config_entries
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.zyxel_nas326.const import DOMAIN
-from custom_components.zyxel_nas326.parser import COMMAND
+from custom_components.zyxel_nas326.parser import build_command
 S=(pathlib.Path(__file__).parent/"smart.txt").read_text()
 i=S.index("~ # smartctl -i -H -A /dev/sdb"); A=S[:i]; B=S[i:]
 SB="smartctl 6.3\nDevice is in STANDBY mode, exit(2)\n"
@@ -45,7 +45,7 @@ class Srv(asyncssh.SSHServer):
 def _e(enable_custom_integrations, socket_enabled): yield
 async def server(state,key,port=0,algs=None):
     async def h(p):
-        state["cmd"]=p.command; p.stdout.write(state["out"]); p.exit(0)
+        state["cmd"]=p.command; state["cmds"]=state.get("cmds",[])+[p.command]; p.stdout.write(state["wake"] if p.command==build_command(["sdb"]) else state["out"]); p.exit(0)
     return await asyncssh.create_server(Srv,"127.0.0.1",port,server_host_keys=[key],process_factory=h,signature_algs=algs) if algs else await asyncssh.create_server(Srv,"127.0.0.1",port,server_host_keys=[key],process_factory=h)
 async def test_all(hass):
     st={"out":out()}; key=asyncssh.generate_private_key("ssh-rsa")
@@ -57,7 +57,7 @@ async def test_all(hass):
     st["out"]=out(a="Permission denied",b="Permission denied"); assert (await flow("pw"))["errors"]=={"base":"no_smart"}
     st["out"]=out(); r=await flow("pw"); assert r["type"]=="create_entry",r
     await hass.async_block_till_done()
-    assert st["cmd"]==COMMAND
+    assert st["cmd"]==build_command()
     for x in sorted(hass.states.async_all(),key=lambda x:x.entity_id): print(x.entity_id,x.state,x.attributes["friendly_name"])
     e=hass.config_entries.async_entries(DOMAIN)[0]; c=e.runtime_data
     g=lambda i:hass.states.get(i).state
@@ -92,5 +92,30 @@ async def test_all(hass):
     await hass.async_block_till_done(); assert e.runtime_data.update_interval.total_seconds()==3600 and g(ids["raid"])=="ok"
     assert await hass.config_entries.async_unload(e.entry_id); s.close(); await s.wait_closed()
 def test_shell():
-    assert subprocess.run(["sh","-n"],input=COMMAND,text=True).returncode==0
-    assert "@@end" in subprocess.run(["sh","-c",COMMAND],text=True,capture_output=True).stdout
+    assert subprocess.run(["sh","-n"],input=build_command(["sdb"]),text=True).returncode==0
+    assert "@@end" in subprocess.run(["sh","-c",build_command()],text=True,capture_output=True).stdout
+
+async def test_standby_at_setup(hass, hass_storage):
+    """sdb schlaeft beim Einrichten: einmal wecken, danach letzte Werte, auch nach Neuladen."""
+    st={"out":out(b=SB),"wake":out()}; key=asyncssh.generate_private_key("ssh-rsa")
+    s=await server(st,key); port=s.sockets[0].getsockname()[1]
+    e=MockConfigEntry(domain=DOMAIN,data={"host":"127.0.0.1","port":port,"username":"root","password":"pw","host_key":key.export_public_key().decode().strip()}); e.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(e.entry_id); await hass.async_block_till_done()
+    n=lambda: st["cmds"].count(build_command(["sdb"]))
+    t=lambda: hass.states.get("sensor.nas326_disk_sdb_temperature").state
+    assert n()==1 and t()=="30"
+    await e.runtime_data.async_refresh(); await hass.async_block_till_done()
+    assert n()==1 and t()=="30" and hass.states.get("binary_sensor.nas326_disk_sdb_active").state=="off"
+    await e.runtime_data._store.async_save(e.runtime_data._last)
+    assert await hass.config_entries.async_reload(e.entry_id); await hass.async_block_till_done()
+    assert n()==1 and t()=="30"
+    assert await hass.config_entries.async_remove(e.entry_id); await hass.async_block_till_done()
+    assert f"{DOMAIN}.{e.entry_id}" not in hass_storage
+    s.close(); await s.wait_closed()
+
+def test_wake_shell(tmp_path):
+    """Nur die genannte Platte wird ohne -n standby gelesen."""
+    f=tmp_path/"smartctl"; f.write_text("#!/bin/sh\necho ARGS $*\n"); f.chmod(0o755)
+    c=build_command(["sdb"]).replace("PATH=",f"PATH={tmp_path}:",1).replace("$(grep -o 'sd[a-z]' /proc/mdstat | sort -u)","sda sdb")
+    o=subprocess.run(["sh","-c",c],text=True,capture_output=True).stdout
+    assert "ARGS -n standby -H -A /dev/sda" in o and "ARGS -H -A /dev/sdb" in o

@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Iterable
 
 import asyncssh
 
-from .parser import COMMAND, NasData, ParseError, parse
+from .parser import NasData, ParseError, build_command, parse
 
 # Alte Dropbear/OpenSSH-Versionen bieten nur ssh-rsa an.
 HOST_KEY_ALGS = [
@@ -47,7 +48,12 @@ async def async_get_host_key(host: str, port: int) -> str:
 
 
 async def async_fetch(
-    host: str, port: int, username: str, password: str, host_key: str
+    host: str,
+    port: int,
+    username: str,
+    password: str,
+    host_key: str,
+    wake: Iterable[str] = (),
 ) -> NasData:
     """Anmelden, Werte lesen, abmelden."""
     trusted = asyncssh.import_public_key(host_key)
@@ -65,7 +71,7 @@ async def async_fetch(
                 config=None,
                 connect_timeout=CONNECT_TIMEOUT,
             ) as conn:
-                result = await conn.run(COMMAND, check=False)
+                result = await conn.run(build_command(wake), check=False)
     except asyncssh.HostKeyNotVerifiable as err:
         raise NasHostKeyError("Host-Schluessel der NAS hat sich geaendert") from err
     except asyncssh.PermissionDenied as err:

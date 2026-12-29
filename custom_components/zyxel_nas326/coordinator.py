@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import datetime, timedelta
 import logging
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
@@ -15,6 +17,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -24,7 +27,14 @@ from .parser import NasData
 
 _LOGGER = logging.getLogger(__name__)
 
+SAVE_DELAY = 300
+
 type NasConfigEntry = ConfigEntry[NasCoordinator]
+
+
+def get_store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
+    """Speicher fuer die letzten SMART-Werte."""
+    return Store(hass, 1, f"{DOMAIN}.{entry_id}")
 
 
 class NasCoordinator(DataUpdateCoordinator[NasData]):
@@ -44,27 +54,52 @@ class NasCoordinator(DataUpdateCoordinator[NasData]):
             ),
         )
         self.last_boot: datetime | None = None
+        self._store = get_store(hass, entry.entry_id)
+        self._last: dict[str, Any] = {}
+        self._woken: set[str] = set()
 
-    async def _async_update_data(self) -> NasData:
+    async def _async_setup(self) -> None:
+        """Letzte SMART-Werte laden."""
+        self._last = await self._store.async_load() or {}
+
+    async def _async_fetch(self, wake: Iterable[str] = ()) -> NasData:
         conf = self.config_entry.data
         try:
-            data = await async_fetch(
+            return await async_fetch(
                 conf[CONF_HOST],
                 conf[CONF_PORT],
                 conf[CONF_USERNAME],
                 conf[CONF_PASSWORD],
                 conf[CONF_HOST_KEY],
+                wake,
             )
         except (NasAuthError, NasHostKeyError) as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except NasError as err:
             raise UpdateFailed(str(err)) from err
 
+    async def _async_update_data(self) -> NasData:
+        data = await self._async_fetch()
+
+        # Schlaeft eine Platte, von der noch nie Werte vorlagen, wird sie
+        # genau einmal geweckt. Danach gelten im Standby die letzten Werte.
+        wake = {
+            name
+            for name, disk in data.disks.items()
+            if disk.standby and name not in self._last and name not in self._woken
+        }
+        if wake:
+            self._woken |= wake
+            data = await self._async_fetch(wake)
+
         for name, disk in data.disks.items():
-            old = self.data.disks.get(name) if self.data else None
-            if disk.standby and old:
-                disk.health = old.health
-                disk.values = old.values
+            if disk.standby:
+                old = self._last.get(name, {})
+                disk.health = old.get("health")
+                disk.values = dict(old.get("values", {}))
+            elif disk.values:
+                self._last[name] = {"health": disk.health, "values": disk.values}
+        self._store.async_delay_save(lambda: self._last, SAVE_DELAY)
 
         if data.uptime is not None:
             boot = dt_util.utcnow().replace(microsecond=0) - timedelta(

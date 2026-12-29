@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 import re
 
 # Liest nur. "-n standby" laesst schlafende Platten schlafen.
-COMMAND = r"""PATH=/usr/sbin:/usr/bin:/sbin:/bin
+_COMMAND = r"""PATH=/usr/sbin:/usr/bin:/sbin:/bin
 echo '@@mdstat'; cat /proc/mdstat
 echo '@@df'; df -k
 echo '@@meminfo'; cat /proc/meminfo
@@ -14,9 +15,17 @@ echo '@@loadavg'; cat /proc/loadavg
 echo '@@uptime'; cat /proc/uptime
 echo '@@temp'; cat /sys/class/thermal/thermal_zone0/temp
 for d in $(grep -o 'sd[a-z]' /proc/mdstat | sort -u); do
-echo "@@disk $d"; smartctl -n standby -H -A /dev/$d
+n="-n standby"; case " @WAKE@ " in *" $d "*) n="";; esac
+echo "@@disk $d"; smartctl $n -H -A /dev/$d
 done
 echo '@@end'"""
+
+
+def build_command(wake: Iterable[str] = ()) -> str:
+    """Lesebefehl; Platten in "wake" werden auch im Standby gelesen."""
+    names = [name for name in wake if re.fullmatch(r"sd[a-z]", name)]
+    return _COMMAND.replace("@WAKE@", " ".join(names))
+
 
 ATTRIBUTES = {
     5: "reallocated",
