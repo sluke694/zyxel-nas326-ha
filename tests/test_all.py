@@ -70,6 +70,8 @@ async def test_all(hass):
     assert g(ids["sda_smart_problem"])=="on"
     # abgeschnitten
     st["out"]=out()[:300]; await c.async_refresh(); await hass.async_block_till_done(); assert g(ids["raid"])=="unavailable"
+    assert g(ids["last_poll"]) not in ("unavailable","unknown") and g(ids["last_poll"])==c.last_poll.isoformat()
+    c.last_poll=c.last_poll.replace(year=2020); old=c.last_poll; await c.async_refresh(); assert c.last_poll==old
     # neuer Host-Key -> reauth, Passwort wird nicht gesendet
     s.close(); await s.wait_closed()
     st["out"]=out(); s=await server(st,asyncssh.generate_private_key("ssh-rsa"),port); st["cmd"]=None

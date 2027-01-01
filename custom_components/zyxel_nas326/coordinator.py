@@ -54,6 +54,7 @@ class NasCoordinator(DataUpdateCoordinator[NasData]):
             ),
         )
         self.last_boot: datetime | None = None
+        self.last_poll: datetime | None = None
         self._store = get_store(hass, entry.entry_id)
         self._last: dict[str, Any] = {}
         self._woken: set[str] = set()
@@ -107,4 +108,5 @@ class NasCoordinator(DataUpdateCoordinator[NasData]):
             )
             if not self.last_boot or abs(boot - self.last_boot) > timedelta(minutes=2):
                 self.last_boot = boot
+        self.last_poll = dt_util.utcnow().replace(microsecond=0)
         return data

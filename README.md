@@ -35,6 +35,7 @@ Der Weg über den Link setzt ein öffentliches Repository voraus. Von Hand: Ordn
 | Speicher belegt, frei, Auslastung | Datenvolume |
 | RAM-Auslastung, CPU-Last, Chiptemperatur | |
 | Letzter Neustart | |
+| Letzte Abfrage | letzte erfolgreiche Abfrage, bleibt bei einem Ausfall stehen |
 | Je Platte: SMART (Problem) | an, wenn SMART nicht „PASSED“ meldet |
 | Je Platte: aktiv | aus im Standby |
 | Je Platte: Temperatur, Betriebsstunden, CRC-Fehler | |

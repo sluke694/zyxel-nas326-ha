@@ -92,6 +92,12 @@ NAS_SENSORS = (
         entity_category=DIAGNOSTIC,
         value=lambda c: c.last_boot,
     ),
+    NasSensorDescription(
+        key="last_poll",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        entity_category=DIAGNOSTIC,
+        value=lambda c: c.last_poll,
+    ),
 )
 
 DISK_SENSORS = (
@@ -152,6 +158,11 @@ class NasSensor(NasEntity, SensorEntity):
         """Initialisieren."""
         super().__init__(coordinator, description.key)
         self.entity_description = description
+
+    @property
+    def available(self) -> bool:
+        """Die letzte Abfrage bleibt auch bei einem Ausfall sichtbar."""
+        return self.entity_description.key == "last_poll" or super().available
 
     @property
     def native_value(self) -> Any:

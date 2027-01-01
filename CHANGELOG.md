@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.3.0
+- Neu: Sensor „Letzte Abfrage“. Er zeigt die letzte erfolgreiche Abfrage und bleibt auch sichtbar, wenn die NAS nicht antwortet.
+
 ## 1.2.1
 - Neu: Eigenes Symbol für die Integration.
 
